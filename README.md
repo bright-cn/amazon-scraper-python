@@ -1,22 +1,18 @@
-[![使用 Amazon 爬虫 API 抓取亚马逊数据：商品、评论、卖家和搜索结果。可通过 ASIN、关键词和 UPC 采集或发现数据。免费开始。](.github/banner.png)](https://www.bright.cn/products/web-scraper/amazon?utm_source=github)
+[![使用 Amazon 爬虫工具 API 抓取 Amazon 数据：产品、评论、卖家和搜索结果。通过 ASIN、关键词和 UPC 采集或发现数据。免费开始使用。](.github/banner.png)](https://www.bright.cn/products/web-scraper/amazon?utm_source=github)
 
-# amazon-scraper-python
+# 适用于 Python 的 Amazon 爬虫工具
 
-[![运行状态](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml/badge.svg)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml)
-[![最近验证](https://img.shields.io/badge/last%20verified-5%20Oct%202026-brightgreen)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) <!-- verified: rewritten by the daily run -->
+[![实时检查](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml/badge.svg)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) [![最后验证时间](https://img.shields.io/badge/last%20verified-4%20Nov%202026-brightgreen)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) <!-- verified: rewritten by the daily run -->
 
-[快速开始](#快速开始) · [命令行用法](#或作为命令运行) · [API 接口](#其他-api-接口) · [数据](#数据) · [错误处理](#出现错误时) · [编程智能体](#编程智能体) · [文档](https://docs.brightdata.com/products/scrapers/amazon/introduction) · [支持](#支持)
+[快速入门](#如何使用-python-抓取-amazon-产品数据) · [无需 PA-API](#无需-product-advertising-api-即可抓取-amazon) · [CLI](#批量-amazon-爬虫-cli) · [端点](#抓取-amazon-产品评论卖家和搜索结果) · [数据](#amazon-产品数据字段json) · [错误](#amazon-爬虫错误) · [MCP 和 Claude Code](#amazon-mcp-服务器和-claude-code-技能) · [免费积分](#这个-amazon-爬虫工具免费吗) · [文档](https://docs.brightdata.com/products/scrapers/amazon/introduction) · [支持](#支持)
 
-通过 Python 获取 JSON 格式的亚马逊商品、评论、卖家和搜索结果。无需登录，也无需浏览器。本项目基于
-[Bright Data 亚马逊爬虫 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github)。
+使用 Python 以 JSON 格式获取 Amazon 产品、评论、卖家和搜索结果。无需登录，无需浏览器。基于 [Bright Data Amazon 爬虫工具 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github) 构建。
 
-使用 [Bright Data Python SDK](https://github.com/bright-cn/sdk-python)。完整 API 文档：
-[亚马逊爬虫 API](https://docs.brightdata.com/products/scrapers/amazon/introduction)。
+使用 [Bright Data Python SDK](https://github.com/bright-cn/bright-data-sdk-python)。完整 API 文档：[Amazon 爬虫工具 API](https://docs.brightdata.com/products/scrapers/amazon/introduction)。
 
-本项目还提供用于抓取商品的一条命令，以及完全不需要 Python 的
-[Bright Data CLI](#编程智能体)。
+此外还提供：用于产品的一键式 CLI，以及完全不需要 Python 的 [Bright Data CLI](#amazon-mcp-服务器和-claude-code-技能)。
 
-## 快速开始
+## 如何使用 Python 抓取 Amazon 产品数据
 
 需要 Python 3.10 或更高版本。
 
@@ -25,11 +21,11 @@ pip install brightdata-sdk
 export BRIGHTDATA_API_TOKEN=YOUR_API_KEY
 ```
 
-从 [Bright Data 控制面板](https://www.bright.cn/cp/setting/users)获取令牌。如果虚拟环境位于项目内，也可以将令牌放在项目根目录的 `.env` 文件中。
+从 [Bright Data 控制面板](https://www.bright.cn/cp/setting/users)获取令牌。也可以在项目根目录中放置 `.env` 文件，但 virtualenv 必须位于项目内。
 
-也可以不手动设置令牌：运行一次 `npx -p @brightdata/cli bdata login`。它会打开浏览器；此后，SDK 会自动找到已保存的凭据，供你以及在该终端中工作的任何编程智能体使用。智能体无法自行点击完成登录，因此请先亲自登录。
+也可以不使用令牌。运行一次 `npx -p @brightdata/cli bdata login`：它会打开浏览器，此后 SDK 将自行找到已存储的凭据，供你以及在该终端中工作的任何编码智能体使用。智能体无法点击完成登录，因此请先自行登录。
 
-还没有账户？[创建账户](https://www.bright.cn/cp/start)。新账户每月可获得 [5,000 个免费积分](https://docs.brightdata.com/general/account/billing-and-pricing/free-tier)。
+还没有账户？[创建账户](https://www.bright.cn/cp/start)；新账户[每月可获得 5,000 个免费积分](https://docs.brightdata.com/general/account/billing-and-pricing/free-tier)。
 
 ```python
 from brightdata import SyncBrightDataClient
@@ -37,7 +33,7 @@ from brightdata import SyncBrightDataClient
 with SyncBrightDataClient(auto_create_zones=False) as client:
     product = client.scrape.amazon.products("https://www.amazon.com/dp/B0CRMZHDG8").data
     print(product["title"])
-    print(product["final_price"], product["currency"], "|", product["rating"], "stars |",
+    print(product.get("final_price"), product["currency"], "|", product["rating"], "stars |",
           product["reviews_count"], "reviews")
 ```
 
@@ -46,15 +42,21 @@ STANLEY Quencher H2.0 Flow State Tumbler, 40 oz, Fuchsia
 39.95 USD | 4.7 stars | 205036 reviews
 ```
 
-每件商品消耗一个[积分](https://www.bright.cn/pricing/web-scraper)；API 给出的每条输入预计处理时间约为 7 秒。
+每个产品消耗一个[积分](https://www.bright.cn/pricing/web-scraper)，API 给出的预估时间约为每个输入 7 秒。
 
-每次都要传入 `auto_create_zones=False`。如果保持默认开启，SDK 会在启动时为网络解锁器和搜索引擎 API 创建区域。这是本爬虫工具完全不会用到的另外两款 Bright Data 产品；对于未添加支付方式的账户，创建区域会失败（[sdk-python#57](https://github.com/bright-cn/sdk-python/issues/57)）。
+每次都传入 `auto_create_zones=False`。如果保持启用，SDK 会在启动时为网络解锁器和 SERP 创建区域；这是此爬虫从不使用的另外两款 Bright Data 产品，而没有付款方式的账户会在创建区域时失败（[sdk-python#57](https://github.com/brightdata/sdk-python/issues/57)）。
 
-`products` 接收 URL，而不是 ASIN。因此，请像上面那样将 ASIN 写成 `/dp/` URL。
+`products` 接受 URL，而不是 ASIN，因此请像上面那样将 ASIN 写成 `/dp/` URL。
 
-## 或作为命令运行
+使用 `.get()` 读取价格。缺货产品返回时，`is_available` 会设为 `false`，并且根本不会包含 `final_price`、`initial_price`、`buybox_prices` 或 `availability`，因此 `product["final_price"]` 会引发 `KeyError`。
 
-此仓库中的命令可以一次处理多个 ASIN，并将结果写入一个 JSON 文件。
+## 无需 Product Advertising API 即可抓取 Amazon
+
+Amazon 爬虫工具 API 不需要 Amazon 账户、卖家账户或 Product Advertising API（PA-API）访问密钥。唯一凭据是 Bright Data API 密钥，可将其设为 `BRIGHTDATA_API_TOKEN`，或通过 `bdata login` 存储。
+
+## 批量 Amazon 爬虫 CLI
+
+此仓库中的命令会同时针对多个 ASIN 运行 Python 快速入门流程，并写入一个 JSON 文件。
 
 ```bash
 pip install git+https://github.com/bright-cn/amazon-scraper-python
@@ -72,23 +74,23 @@ got     B085DVHQ57: 99 fields (Owala FreeSip Stainless Steel Water Bottle 32 oz)
 Saved 2 of 2 products as JSON to amazon.json
 ```
 
-除了 ASIN，也可以直接传入商品 URL。同一个 ASIN 即使传入两次，也只会抓取一次，因此重复项不会产生额外费用。
+它既可以接受产品 URL，也可以接受其中的 ASIN。同一 ASIN 出现两次时只会抓取一次，因此重复项不会产生费用。
 
-在终端中，`asking` 行会被以下内容替代并原地更新，让你看到任务仍在运行以及已经运行了多久：
+在终端中，`asking` 行会被以下内容原地更新，让你看到它正在工作以及已经运行了多长时间：
 
 ```
 ⠹ 2 products 0:00:14
 ```
 
 ```
---out PATH   输出文件，默认为 amazon.json
+--out PATH   output file, default amazon.json
 ```
 
-也可以运行 `python -m amazon_scraper`。
+`python -m amazon_scraper` 也可以使用。
 
-请求的所有 ASIN 都会放进同一个任务。API 按记录而非按任务计费，因此处理十件商品与处理一件商品只需等待同一轮任务。
+你请求的每个 ASIN 都会放入同一个任务。API 按记录而不是按任务计费，因此抓取十个产品与抓取一个产品的等待时间相同。
 
-也可以导入该函数，而不作为命令运行。这样每个 ASIN 都会得到 `ok` 和 `error` 状态，而不是原始数据行。单个 ASIN 出错时，`scrape` 不会抛出异常；读取 `product` 前请先检查 `ok`：
+也可以导入它而不是直接运行，以便按 ASIN 获取 `ok` 和 `error`，而非原始数据行。`scrape` 不会因某个无效 ASIN 而引发异常；读取 `product` 前请先检查 `ok`：
 
 ```python
 from amazon_scraper import scrape
@@ -105,39 +107,39 @@ B0CRMZHDG8: STANLEY Quencher H2.0 Flow State Tumbler, 40 oz, Fuchsia
 B0ZZZZZZZZ failed: The navigation resulted in a dead page (404 status code)
 ```
 
-## 其他 API 接口
+## 抓取 Amazon 产品、评论、卖家和搜索结果
 
-上面的命令对应下表第一行。这里的每段示例代码都可以独立运行，只需安装 `brightdata-sdk`，直接复制即可。所有示例每周一都会在 Actions 中运行；其余日期还会运行较小规模的检查。页面顶部的徽章显示最新结果。
+该命令涵盖下表第一行。这里的每个代码片段都完整可用，并且只需要 `brightdata-sdk`：按原样粘贴即可。它们每周一都会在 Actions 中运行，规模较小的检查则每隔一天运行一次，顶部徽章显示最新结果。
 
-| 已有数据 | 所需结果 | 调用方式 |
+| 你已有 | 你想要 | 调用 |
 | --- | --- | --- |
-| 商品 URL | 该商品的数据 | `client.scrape.amazon.products(url)` |
-| 关键词 | 一页搜索结果 | `client.search.amazon.products(keyword=...)`；见下文说明 |
-| 卖家 URL | 该卖家的数据 | `client.scrape.amazon.sellers(url)` |
-| 商品 URL | 该商品的评论 | `client.scrape.amazon.reviews(url)`；每条评论消耗一个积分，另见下文 |
-| 关键词、分类 URL、畅销商品 URL 或 UPC | 完整商品记录 | 无对应的 Python 接口；见下文 |
+| 产品 URL | 该产品 | `client.scrape.amazon.products(url)` |
+| 关键词 | 一页搜索结果 | `client.search.amazon.products(keyword=...)`，请参阅下方说明 |
+| 卖家 URL | 该卖家 | `client.scrape.amazon.sellers(url)` |
+| 产品 URL | 其评论 | `client.scrape.amazon.reviews(url)`，每条评论消耗一个积分，另请参阅下方说明 |
+| 关键词、分类 URL、畅销商品 URL 或 UPC | 完整产品记录 | 没有对应的 Python 版本；请参阅下方说明 |
 
-Amazon 接口的 `timeout` 参数以秒为单位，默认值为 240。
+`timeout` 参数的单位是秒，Amazon 默认值为 240。
 
-### 此处不运行评论抓取，原因是费用
+### 抓取 Amazon 评论，以及为什么这里不运行该调用
 
-每条评论消耗一个积分。`reviews()` 虽然接收 `numOfReviews`、`pastDays` 和 `keyWord` 参数，却不会发送其中任何一个：请求仅根据 URL 构建（[sdk-python#62](https://github.com/bright-cn/sdk-python/issues/62)）。因此，`reviews(url, numOfReviews=20)` 实际上会请求所有评论，而且不会给出警告。
+评论按每条评论一个积分计费。`reviews()` 接受 `numOfReviews`、`pastDays` 和 `keyWord`，但不会发送其中任何一个：请求仅根据 URL 构建（[sdk-python#62](https://github.com/brightdata/sdk-python/issues/62)）。因此，`reviews(url, numOfReviews=20)` 会请求全部评论，并且不会有任何警告。
 
-API 支持通过 `max_reviews` 限制数量，Bright Data 官方文档中的示例也将其设为 20。但 SDK 不会将 `numOfReviews` 映射到该参数。
+API 确实支持上限参数 `max_reviews`，Bright Data 自己记录的示例也将其设为 20。SDK 不会将 `numOfReviews` 映射到该参数。
 
-快速开始部分的商品显示有 205,036 条评论，而这只需一次调用就可能全部请求。在 SDK 能够发送数量上限之前，如需获取有界数量的评论，请直接调用 REST 接口。
+[快速入门](#如何使用-python-抓取-amazon-产品数据)中的产品显示有 205,036 条评论。这只需一次调用。在 SDK 开始发送上限参数前，如果你需要数量受限的数据片段，请直接调用 REST 端点。
 
-### 关键词搜索：它与完整商品发现有何区别
+### 按关键词抓取 Amazon 搜索结果
 
-`client.search.amazon.products(keyword=...)` 返回商品搜索数据集中的数据行，每条搜索结果对应一行，每行约有 30 个字段。它不同于 Node 版本的关键词商品发现功能；后者返回包含全部 119 个字段的商品记录。
+`client.search.amazon.products(keyword=...)` 会返回产品搜索数据集中的数据行，每行约 30 个字段，每条搜索结果对应一行。它与对应 Node 版本的关键词发现功能不同，后者返回包含全部 119 个字段的产品记录。
 
-该接口没有限制返回行数的参数，也不会发送 `pages_to_search`。这里不运行它，因为本 README 中的所有示例都会每周重新运行。
+它没有限制返回行数的参数，也不会发送 `pages_to_search`。这里不会运行它，因为此 README 中的每个代码片段都会每周重新运行。
 
-API 还可以通过关键词、分类 URL、畅销商品 URL 和 UPC 发现完整商品记录。Python SDK 不提供这四种方式；JavaScript SDK 则全部支持。
+API 还可通过关键词、分类 URL、畅销商品 URL 和 UPC 发现完整产品记录。此 SDK 不支持这四种方式；JavaScript SDK 则全部支持。
 
-### 多件商品，一个任务
+### 在一个任务中抓取多个 Amazon ASIN
 
-传入 URL 列表只会创建一个任务，而不是每件商品创建一个任务。
+URL 列表会作为一个任务处理，而不是每个产品一个任务。
 
 ```python
 from brightdata import SyncBrightDataClient
@@ -149,7 +151,7 @@ with SyncBrightDataClient(auto_create_zones=False) as client:
     ])
     for result in results:
         row = result.data
-        print(row["asin"], "|", row["brand"], "|", row["final_price"], row["currency"])
+        print(row["asin"], "|", row["brand"], "|", row.get("final_price"), row["currency"])
 ```
 
 ```
@@ -157,11 +159,11 @@ B0CRMZHDG8 | STANLEY | 39.95 USD
 B085DVHQ57 | Owala | 29.99 USD
 ```
 
-请像上面那样，通过数据行自身的 `asin` 判断它属于哪件商品，绝不要依赖 `result.url`。SDK 按位置将结果与你传入的 URL 配对，而 API 每次返回数据行的顺序可能不同。因此，`result.url` 可能指向一件商品，`result.data` 却包含另一件商品。所有结果还都会被标记为 `success=True`，包括无效 ASIN 对应的错误行（[sdk-python#60](https://github.com/bright-cn/sdk-python/issues/60)）。
+请像上面那样，从数据行自身的 `asin` 读取其对应的产品，绝不要读取 `result.url`。SDK 会按位置将结果与你传入的 URL 配对，而 API 每次运行返回的数据行顺序都不同，因此 `result.url` 可能指向一个产品，而 `result.data` 中保存的是另一个产品。每个结果还都会被标记为 `success=True`，包括失效 ASIN 的错误行（[sdk-python#60](https://github.com/brightdata/sdk-python/issues/60)）。
 
 ### 立即触发，稍后获取
 
-如果要处理的商品不止几件，不要让进程阻塞等待一个小时。先触发任务，保存快照 ID，待任务完成后再获取结果。快照在 30 天内可下载。
+对于多于几个产品的任务，不要让进程阻塞一小时。触发任务、保存快照 ID，并在就绪后获取。快照可在 30 天内下载。
 
 ```python
 import time
@@ -184,151 +186,153 @@ status: ready
 fetched: B0CRMZHDG8 | STANLEY Quencher H2.0 Flow State Tumbler
 ```
 
-## 数据
+## Amazon 产品数据字段（JSON）
 
-大多数人需要的商品字段：
+大多数人需要的产品字段：
 
 ```
 asin  title  brand  final_price  currency  rating  reviews_count  availability
 ```
 
-代码中没有写死字段列表。API 返回的所有字段都会进入 `result.data`，也会写入命令生成的文件。
+代码没有硬编码任何字段列表。API 返回的所有内容都会写入 `result.data`，也会写入命令生成的文件。
 
-API 在模式中以 `pii: true` 将其中 3 个字段标记为个人数据：`seller_name`、`zipcode` 和 `coupon`。`get_metadata()` 会丢弃该标记（[sdk-python#61](https://github.com/bright-cn/sdk-python/issues/61)），因此下表改为读取原始元数据接口。
+API 在架构中使用 `pii: true` 将以下 3 个字段标记为个人数据：`seller_name`、`zipcode` 和 `coupon`。`get_metadata()` 会丢弃该标记（[sdk-python#61](https://github.com/brightdata/sdk-python/issues/61)），因此下表改为读取原始元数据端点。
 
 <!-- fields:start -->
 <details>
-<summary>全部 119 个字段及其类型和说明</summary>
+<summary>全部 121 个字段，包含类型和说明</summary>
 
-下表每天通过原始元数据接口，根据数据集模式重新生成，以避免内容过时。商品记录只包含适用于该商品的字段：示例文件包含这 119 个字段中的 97 个，另有模式中未列出的 `timestamp` 和 `input`。
+每天通过原始元数据端点从数据集架构重新生成，因此不会过时。一条产品记录会包含适用于它的字段：示例文件包含这 121 个字段中的 97 个，此外还有架构中未列出的 `timestamp` 和 `input`。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `title` | text | 商品标题 |
-| `seller_name` | text | 个人数据。卖家名称 |
-| `brand` | text | 商品品牌 |
-| `description` | text | 商品简介 |
-| `initial_price` | price | 初始价格 |
-| `currency` | text | 商品价格的货币 |
-| `availability` | text | 商品供货状态 |
-| `reviews_count` | number | 评论数量 |
-| `categories` | array | 商品分类 |
-| `parent_asin` | text | 商品的父 ASIN |
-| `asin` | text | 每件商品的唯一标识符 |
-| `buybox_seller` | text | 购物车购买框中的卖家 |
-| `number_of_sellers` | number | 该商品的卖家数量 |
-| `root_bs_rank` | number | 商品在总分类中的畅销榜排名 |
-| `ISBN10` | text | 图书的 ISBN-10 标识符 |
-| `answered_questions` | number | 已回答的问题数量 |
-| `domain` | url | 商品所属域名的 URL |
-| `images_count` | number | 图片数量 |
-| `url` | url | 直接指向商品的 URL |
-| `video_count` | number | 视频数量 |
-| `image_url` | url | 直接指向商品图片的 URL |
-| `item_weight` | text | 商品重量 |
-| `rating` | number | 商品评分 |
-| `product_dimensions` | text | 商品尺寸 |
-| `seller_id` | text | 每位卖家的唯一标识符 |
-| `image` | url | 直接指向商品图片的 URL |
-| `date_first_available` | text | 商品首次上架日期 |
-| `discount` | text | 商品折扣信息 |
-| `model_number` | text | 商品型号 |
-| `manufacturer` | text | 商品制造商 |
-| `department` | text | 商品所属部门 |
-| `plus_content` | boolean | 是否存在附加内容 |
-| `upc` | text | 通用产品代码 |
-| `video` | boolean | 是否包含视频 |
-| `top_review` | text | 商品的热门评论 |
-| `final_price_high` | price | 最终价格为区间时的最高值 |
-| `final_price` | price | 商品最终价格 |
-| `variations` | array | 同一商品不同变体的详细信息 |
-| `delivery` | array | 配送相关信息 |
-| `features` | array | 商品特点 |
-| `format` | array | 图书格式相关信息 |
-| `buybox_prices` | object | 商品价格详情 |
-| `input_asin` | text | 输入的 ASIN（目前未启用） |
-| `ingredients` | text | 商品成分，主要适用于食品 |
-| `origin_url` | url | 用于提取该记录的来源页面 URL |
-| `bought_past_month` | number | 过去一个月的购买数量（以亚马逊显示的数据为准） |
-| `is_available` | boolean | 商品是否仍有货 |
-| `root_bs_category` | text | 畅销商品的根分类 |
-| `bs_category` | text | 畅销商品分类 |
-| `bs_rank` | number | 商品在特定分类中的畅销榜排名 |
-| `badge` | text | 商品徽章，例如“#1 Best Seller”或“Amazon's Choice” |
-| `subcategory_rank` | array | 各子分类中的畅销榜排名条目 |
-| `amazon_choice` | boolean | 商品是否被标记为 Amazon's Choice |
-| `images` | array | 商品图片的 URL |
-| `product_details` | array | 完整商品详情 |
-| `prices_breakdown` | object | 标价、常规价格及优惠状态的明细 |
-| `country_of_origin` | text | 商品原产国 |
-| `from_the_brand` | array | 页面上显示的品牌宣传媒体内容 |
-| `product_description` | array | 商品描述部分嵌入的媒体内容 |
-| `seller_url` | url | 卖家在亚马逊上的店铺或个人主页 URL |
-| `customer_says` | text | 顾客评价摘要 |
-| `sustainability_features` | array | 可持续发展徽章或认证及其参考信息 |
-| `climate_pledge_friendly` | boolean | 商品是否显示 Climate Pledge Friendly 徽章 |
-| `videos` | array | 商品视频的 URL |
-| `other_sellers_prices` | array | 其他卖家对同一商品的报价 |
-| `downloadable_videos` | array | 媒体文件的直接 URL |
-| `editorial_reviews` | array | 图书的编辑评论 |
-| `about_the_author` | text | 作者简介 |
-| `zipcode` | text | 个人数据。用于估算配送和供货情况的邮政编码 |
-| `coupon` | text | 个人数据。优惠券 |
-| `sponsered` | boolean | 是否为赞助内容 |
-| `store_url` | url | 商品所属店铺的 URL |
-| `ships_from` | text | 商品发货地 |
-| `city` | text | 与配送、卖家或地点相关的城市 |
-| `customers_say` | object | 从评论中提取的亚马逊“顾客评价”摘要 |
-| `max_quantity_available` | number | 允许加入购物车的最大数量 |
-| `variations_values` | array | 商品变体及其可选值 |
-| `language` | text | 商品页面或内容的语言 |
-| `return_policy` | text | 商品页面上显示的退货政策文本 |
-| `inactive_buy_box` | object | 购物车购买框不可用或未启用时的价格信息 |
-| `buybox_seller_rating` | number | 购物车购买框中卖家的评分 |
-| `premium_brand` | boolean | 是否为高端品牌 |
-| `amazon_prime` | boolean | 是否支持 Amazon Prime 配送 |
-| `coupon_description` | text | 优惠券说明 |
-| `all_badges` | array | 所有徽章 |
-| `sponsored` | boolean | 亚马逊赞助内容标记 |
-| `variant_id` | text | 特定商品变体的唯一标识符 |
-| `product_category` | text | 用分隔符连接的完整分类面包屑路径 |
-| `category_tree` | array | 由名称和 URL 对象组成的分类层级 |
-| `availability_date` | text | 缺货商品的预计供货日期 |
-| `listing_has_variations` | boolean | 商品页面是否包含多个变体 |
-| `variant_attributes` | array | 当前变体的属性，以名称和值配对表示 |
-| `variants` | array | 按类型分组的结构化变体选项 |
-| `seller_privacy_policy` | text | 卖家隐私政策的 URL |
-| `seller_tos` | text | 卖家服务条款的 URL |
-| `return_window` | number | 允许退货的天数 |
-| `target_countries` | array | 商品可配送至的国家 |
-| `store_country` | text | 店铺所在国家 |
-| `category_urls` | array | 分类面包屑路径 |
-| `all_variations` | boolean | 是否采集所有变体的输入字段 |
-| `safety_information` | text | 安全信息 |
-| `subcategory_link` | array | 各子分类的畅销榜链接条目 |
-| `all_inactive_buy_box` | array | 所有未启用的购物车购买框信息 |
-| `is_frequently_returned_item_badge` | boolean | 是否显示“经常退货的商品”徽章 |
-| `frequently_returned_item_message` | text | 警告框中显示的文字 |
-| `is_customers_usually_keep` | boolean | 顾客是否通常会保留该商品 |
-| `title_badge` | text | 徽章标题 |
-| `review_images` | array | 评论图片 |
-| `review_videos` | array | 评论视频 |
-| `also_viewed` | array | 顾客还浏览了 |
-| `similar_items` | array | 可考虑的类似商品 |
-| `bought_past_month_text` | text | 过去一个月的购买数量（以亚马逊显示的文本形式呈现） |
-| `is_high_price` | boolean | 商品是否被标记为高价 |
-| `title_highlight` | text | 亚马逊在商品页面上紧接商品标题显示的补充营销或强调文本 |
-| `title_clean` | text | 卖家或品牌定义的实际商品标题，不包含页面上可能紧邻标题显示的亚马逊强调文本 |
-| `customers_say_topics` | array | “顾客评价”部分的结构化主题明细 |
-| `brand_url` | url | 商品品牌的 URL |
-| `variant_condition` | text | 商品变体的成色或状态，例如全新、翻新或优质翻新 |
-| `is_aplus_premium` | boolean | 商品是否使用高级 A+ 内容 |
+| `title` | 文本 | 产品标题 |
+| `seller_name` | 文本 | 个人数据。卖家名称 |
+| `brand` | 文本 | 产品品牌 |
+| `description` | 文本 | 产品的简要说明 |
+| `initial_price` | 价格 | 初始价格 |
+| `currency` | 文本 | 产品货币 |
+| `availability` | 文本 | 产品库存状态 |
+| `reviews_count` | 数字 | 评论数量 |
+| `categories` | 数组 | 产品分类 |
+| `parent_asin` | 文本 | 产品的父 ASIN |
+| `asin` | 文本 | 每个产品的唯一标识符 |
+| `buybox_seller` | 文本 | 购买框中的卖家 |
+| `number_of_sellers` | 数字 | 产品的卖家数量 |
+| `root_bs_rank` | 数字 | 常规分类中的畅销商品排名 |
+| `ISBN10` | 文本 | 图书的 ISBN-10 标识符 |
+| `answered_questions` | 数字 | 已回答的问题数量 |
+| `domain` | URL | 产品域名的 URL |
+| `images_count` | 数字 | 图片数量 |
+| `url` | URL | 直接链接到产品的 URL |
+| `video_count` | 数字 | 视频数量 |
+| `image_url` | URL | 直接链接到产品图片的 URL |
+| `item_weight` | 文本 | 产品重量 |
+| `rating` | 数字 | 产品评分 |
+| `product_dimensions` | 文本 | 产品尺寸 |
+| `seller_id` | 文本 | 每个卖家的唯一标识符 |
+| `image` | URL | 直接链接到产品图片的 URL |
+| `date_first_available` | 文本 | 产品首次上架日期 |
+| `discount` | 文本 | 产品折扣信息 |
+| `model_number` | 文本 | 产品型号 |
+| `manufacturer` | 文本 | 产品制造商 |
+| `department` | 文本 | 产品所属部门 |
+| `plus_content` | 布尔值 | 表示是否存在额外内容的布尔值 |
+| `upc` | 文本 | 通用产品代码 |
+| `video` | 布尔值 | 表示是否存在视频的布尔值 |
+| `top_review` | 文本 | 产品的热门评论 |
+| `final_price_high` | 价格 | 最终价格为区间时的最高值 |
+| `final_price` | 价格 | 产品最终价格 |
+| `variations` | 数组 | 同一产品不同变体的详细信息 |
+| `delivery` | 数组 | 配送相关信息 |
+| `features` | 数组 | 产品特性 |
+| `format` | 数组 | 图书格式相关信息 |
+| `buybox_prices` | 对象 | 产品价格详情 |
+| `input_asin` | 文本 | 输入的 ASIN（当前未启用） |
+| `ingredients` | 文本 | 产品成分，主要适用于食品 |
+| `origin_url` | URL | 用于提取此记录的源页面 URL |
+| `bought_past_month` | 数字 | 过去一个月的购买量（按 Amazon 显示） |
+| `is_available` | 布尔值 | 表示产品是否仍然有货 |
+| `root_bs_category` | 文本 | 畅销商品根分类 |
+| `bs_category` | 文本 | 畅销商品分类 |
+| `bs_rank` | 数字 | 特定分类中的畅销商品排名 |
+| `badge` | 文本 | 产品徽章。例如：#1 Best Seller 或 Amazons Choice |
+| `subcategory_rank` | 数组 | 按子分类划分的畅销商品排名条目 |
+| `amazon_choice` | 布尔值 | 指定产品是否为 Amazons Choice |
+| `images` | 数组 | 产品图片 URL |
+| `product_details` | 数组 | 完整产品详情 |
+| `prices_breakdown` | 对象 | 标价/常规价格及优惠状态的明细 |
+| `country_of_origin` | 文本 | 产品原产国 |
+| `from_the_brand` | 数组 | 页面上显示的品牌推广媒体 |
+| `product_description` | 数组 | 嵌入产品描述部分的媒体 |
+| `seller_url` | URL | Amazon 上的卖家店面/资料 URL |
+| `customer_says` | 文本 | 客户评价 |
+| `sustainability_features` | 数组 | 带有参考信息的可持续性徽章/认证 |
+| `climate_pledge_friendly` | 布尔值 | 产品是否显示 Climate Pledge Friendly 徽章 |
+| `videos` | 数组 | 产品视频 URL |
+| `other_sellers_prices` | 数组 | 其他卖家提供的同一产品报价 |
+| `downloadable_videos` | 数组 | 直接媒体 URL |
+| `editorial_reviews` | 数组 | 图书的编辑评论 |
+| `about_the_author` | 文本 | 作者简介信息 |
+| `zipcode` | 文本 | 个人数据。用于配送和库存预估的 ZIP/邮政编码 |
+| `coupon` | 文本 | 个人数据。优惠券 |
+| `sponsered` | 布尔值 | 赞助 |
+| `store_url` | URL | 产品商店 URL |
+| `ships_from` | 文本 | 商品发货地 |
+| `city` | 文本 | 与配送或卖家/位置上下文相关的城市 |
+| `customers_say` | 对象 | 从评论中提取的 Amazon Customers say 摘要 |
+| `max_quantity_available` | 数字 | 允许加入购物车的最大数量 |
+| `variations_values` | 数组 | 变体及其可能的值 |
+| `language` | 文本 | 产品页面/内容的语言 |
+| `return_policy` | 文本 | 产品页面上显示的退货政策文本 |
+| `inactive_buy_box` | 对象 | 购买框不可用/未启用时的价格信息 |
+| `buybox_seller_rating` | 数字 | 购买框卖家的评分 |
+| `premium_brand` | 布尔值 | 是否为高端品牌 |
+| `amazon_prime` | 布尔值 | 是否支持 Amazon Prime 配送 |
+| `coupon_description` | 文本 | 优惠券说明 |
+| `all_badges` | 数组 | 所有徽章 |
+| `sponsored` | 布尔值 | Amazon Sponsored 标记 |
+| `variant_id` | 文本 | 特定变体的唯一标识符 |
+| `product_category` | 文本 | 使用分隔符连接的完整面包屑路径 |
+| `category_tree` | 数组 | 由包含名称和 URL 的对象构成的分类层级数组 |
+| `availability_date` | 文本 | 缺货商品的预计到货日期 |
+| `listing_has_variations` | 布尔值 | 商品信息是否包含多个变体 |
+| `variant_attributes` | 数组 | 以名称/值对表示的当前变体属性 |
+| `variants` | 数组 | 按类型分组的结构化变体选项 |
+| `seller_privacy_policy` | 文本 | 卖家隐私政策 URL |
+| `seller_tos` | 文本 | 卖家服务条款 URL |
+| `return_window` | 数字 | 退货期限天数 |
+| `target_countries` | 数组 | 产品可配送到的国家/地区 |
+| `store_country` | 文本 | 商店国家/地区 |
+| `category_urls` | 数组 | 分类面包屑 |
+| `all_variations` | 布尔值 | 用于采集所有变体的输入字段 |
+| `safety_information` | 文本 | 安全信息 |
+| `subcategory_link` | 数组 | 按子分类划分的畅销商品链接条目 |
+| `all_inactive_buy_box` | 数组 | 所有未启用的购买框信息 |
+| `is_frequently_returned_item_badge` | 布尔值 | 表示徽章是否存在 |
+| `frequently_returned_item_message` | 文本 | 警告框中显示的文本 |
+| `is_customers_usually_keep` | 布尔值 | 表示客户是否通常会保留此商品 |
+| `title_badge` | 文本 | 徽章标题 |
+| `review_images` | 数组 | 评论图片 |
+| `review_videos` | 数组 | 评论视频 |
+| `also_viewed` | 数组 | 客户还浏览了 |
+| `similar_items` | 数组 | 考虑类似商品 |
+| `bought_past_month_text` | 文本 | 过去一个月的购买量（按 Amazon 显示），文本格式。 |
+| `is_high_price` | 布尔值 | 表示产品是否被标记为高价。 |
+| `title_highlight` | 文本 | 采集 Amazon 在产品页面中紧接产品标题后呈现的补充营销/亮点文本 |
+| `title_clean` | 文本 | 由卖家/品牌定义的实际产品标题，不包括 Amazon 可能在页面标题旁边或之后呈现的任何亮点文本 |
+| `customers_say_topics` | 数组 | “Customers say”部分的结构化明细 |
+| `brand_url` | URL | 产品品牌 URL |
+| `variant_condition` | 文本 | 产品变体的状况（例如 New、Renewed、Refurbished - Excellent）。 |
+| `is_aplus_premium` | 布尔值 | 表示产品是否为 Premium A+ |
+| `buying_option_type` | 文本 | 购买选项类型 |
+| `amazon_checkout_promotion` | 对象 | 产品的结账促销 |
 
 </details>
 <!-- fields:end -->
 
 <details>
-<summary>运行 <code>amazon-scraper B0CRMZHDG8</code> 后，真实输出文件的开头</summary>
+<summary>实际输出文件的开头，来自 <code>amazon-scraper B0CRMZHDG8</code></summary>
 
 ```json
 {
@@ -353,60 +357,62 @@ API 在模式中以 `pii: true` 将其中 3 个字段标记为个人数据：`se
   ...
 ```
 
-包含一件商品及其所有字段的完整文件见
-[examples/sample_output.json](examples/sample_output.json)。
+包含一个产品及其所有字段的完整文件位于 [examples/sample_output.json](examples/sample_output.json)。
 
 </details>
 
-## 出现错误时
+## Amazon 爬虫错误
 
-| 显示内容 | 含义 |
+| 你看到的内容 | 含义 |
 | --- | --- |
-| `API token required but not found.` | 在发送任何请求前以退出码 2 退出。请设置令牌。 |
-| `failed  ASIN: The navigation resulted in a dead page (404 status code)` | 以退出码 1 退出。该商品不存在，通常是 ASIN 输入有误。 |
-| `failed  ASIN: the API returned no row for this ASIN` | 以退出码 1 退出。任务结果中没有该输入对应的数据行。请重新运行。 |
-| `failed  ASIN: timeout` | 以退出码 1 退出。请求在 240 秒后超时。请重新运行。 |
-| `failed  ASIN: Failed to fetch results: Request timeout after 30 seconds` | 以退出码 1 退出。任务已完成，但下载结果耗时超过 30 秒。请重新运行。 |
+| `API token required but not found.` | 在任何请求发出前以状态码 2 退出。请设置令牌。 |
+| `failed  ASIN: The navigation resulted in a dead page (404 status code)` | 以状态码 1 退出。不存在该产品，通常是 ASIN 拼写错误。 |
+| `failed  ASIN: the API returned no row for this ASIN` | 以状态码 1 退出。任务返回时没有该输入对应的数据行。请重新运行。 |
+| `failed  ASIN: timeout` | 以状态码 1 退出。请求在 240 秒后放弃。请重新运行。 |
+| `failed  ASIN: Failed to fetch results: Request timeout after 30 seconds` | 以状态码 1 退出。任务已完成，但下载耗时超过 30 秒。请重新运行。 |
 
-发生任何错误都会以退出码 1 退出，因此可以安全地根据命令的退出状态决定脚本是否继续执行。
+任何失败都会以状态码 1 退出，因此可以安全地根据运行结果决定是否继续执行脚本。
 
-在 SDK 中，相同情况会表现为：
+在 SDK 中，相同情况如下所示：
 
-| 显示内容 | 含义 |
+| 你看到的内容 | 含义 |
 | --- | --- |
-| `AuthenticationError: Unauthorized (401)` | 已设置令牌，但令牌不正确。 |
-| `result.success` 为 `False`，`result.status` 为 `"timeout"` | SDK 等待任务超时，默认等待 240 秒。调用时传入更大的 `timeout`，或重新运行。 |
-| `Failed to fetch results: Request timeout after 30 seconds` | 任务已完成，但下载未完成。这是客户端对每个 HTTP 请求设置的超时限制，即 `SyncBrightDataClient(timeout=30)`，不是调用时传入的 `timeout`。增大调用时的 `timeout` 无济于事。 |
-| `result.data` 中包含带有 `error` 键的字典 | 这是 API 对某条输入返回的结果。即使如此，`result.success` 仍会显示 `True`；请检查数据行。 |
+| `AuthenticationError: Unauthorized (401)` | 令牌已设置但不正确。 |
+| `result.success` 为 `False`，`result.status` 为 `"timeout"` | SDK 放弃等待任务，默认等待时间为 240 秒。向调用传入更大的 `timeout`，或重新运行。 |
+| `Failed to fetch results: Request timeout after 30 seconds` | 任务已完成，但下载失败。这是客户端自身对每个 HTTP 请求的限制 `SyncBrightDataClient(timeout=30)`，而不是你传给调用的 `timeout`。提高调用的 `timeout` 无济于事。 |
+| `result.data` 中包含 `error` 键的字典 | API 对一个输入的响应。`result.success` 仍然显示 `True`；请读取数据行。 |
 
-## 编程智能体
+## Amazon MCP 服务器和 Claude Code 技能
 
-无需 Python，也无需预先安装。复制并运行下面两行；第一行会打开浏览器完成一次登录。如果通过 SSH 或在 CI 中运行，也可以使用 `bdata login --device`：
+无需 Python，也无需安装任何内容。粘贴这两行；第一行会打开一次浏览器，或者通过 SSH 和 CI 使用 `bdata login --device`：
 
 ```bash
 npx -p @brightdata/cli bdata login
-npx -p @brightdata/cli bdata pipelines amazon_product "https://www.amazon.com/dp/B0CRMZHDG8"
+npx -p @brightdata/cli bdata pipelines run gd_l7q7dkf244hwjntr0 collect_by_url "https://www.amazon.com/dp/B0CRMZHDG8"
 ```
 
-`bdata pipelines list` 会列出所有类型。亚马逊相关类型包括 `amazon_product`、`amazon_product_reviews` 和 `amazon_product_search`。它们都接收 URL、输出 JSON，并按每条记录一个积分计费。
+这是 CLI 0.4.0 的语法；旧版 `bdata pipelines amazon_product` 形式已在该版本中移除。`bdata pipelines search amazon` 用于查找爬虫工具 ID。Amazon 对应的 ID 为 `gd_l7q7dkf244hwjntr0`（产品）、`gd_le8e811kzy4ggddlq`（评论）和 `gd_lwdb4vjm1ehb499uxs`（搜索），均使用 `collect_by_url` 方法。`bdata pipelines info <id> collect_by_url` 会列出爬虫工具的输入字段。每个工具都接受 URL、输出 JSON，并且每条记录消耗一个积分。
 
-`npx skills add brightdata/skills` 可以让 Claude Code、Cursor 和 Codex 学会这些命令及相关文档；之后就可以用自然语言提出需求。完整指南：
-[面向编程智能体的 Bright Data 指南](https://docs.brightdata.com/quickstart-coding-agent)。
+`npx skills add brightdata/skills` 会让 Claude Code、Cursor 和 Codex 掌握这些命令和文档，此后即可使用自然语言操作。完整指南：[面向编码智能体的 Bright Data](https://docs.brightdata.com/quickstart-coding-agent)。
 
-使用托管助手、没有终端？[Bright Data MCP 服务器](https://github.com/bright-cn/brightdata-mcp#which-tool-to-use)的 `ecommerce` 工具组提供亚马逊工具，但默认不会启用，必须明确指定：
+要为没有终端的托管助手使用？[Bright Data MCP 服务器](https://github.com/bright-cn/brightdata-mcp#which-tool-to-use)的 `ecommerce` 组中包含 Amazon 工具，该组默认关闭，需明确请求启用：
 
     https://mcp.brightdata.com/mcp?token=YOUR_API_TOKEN&groups=ecommerce
 
-智能体还可以自行创建账户，无需填写注册表单：
-[智能体注册](https://www.bright.cn/auth.md)。从 LangChain 到 Zapier 和 n8n，Bright Data 支持的其他连接方式见：
-[集成](https://docs.brightdata.com/integrations/introduction)。
+智能体还可以自行创建账户，无需填写注册表单：[智能体注册](https://brightdata.com/auth.md)。Bright Data 支持的所有其他连接方式，从 LangChain 到 Zapier 和 n8n：[集成](https://docs.brightdata.com/integrations/introduction)。
+
+## 这个 Amazon 爬虫工具免费吗？
+
+新的 Bright Data 账户[每月可获得 5,000 个免费积分](https://docs.brightdata.com/general/account/billing-and-pricing/free-tier)。产品和搜索结果按每条记录一个积分计费，评论按每条评论一个积分计费，因此免费积分每月可覆盖 5,000 个产品。[价格](https://www.bright.cn/pricing/web-scraper)中列出了超出后的费率。
 
 ## 支持
 
-如发现此仓库中的问题，请[提交 issue](https://github.com/bright-cn/amazon-scraper-python/issues)；提交时应提供的信息见 [CONTRIBUTING.md](CONTRIBUTING.md)。
-
-如有 API、账户或积分相关问题，请联系 [Bright Data 支持团队](https://brightdata.zendesk.com/hc/en-us/requests/new)。
+此仓库中的错误：[提交 issue](https://github.com/bright-cn/amazon-scraper-python/issues)，[CONTRIBUTING.md](CONTRIBUTING.md) 说明了需要提供哪些内容。任何与 API、你的账户或积分有关的问题，请联系 [Bright Data 支持团队](https://brightdata.zendesk.com/hc/en-us/requests/new)。
 
 ## 许可证
 
-MIT。
+[Apache 2.0](LICENSE)。
+
+## 适用于 Node.js 的 Amazon 爬虫工具
+
+同一个 Amazon 爬虫工具也提供 Node.js 版本：[bright-cn/amazon-scraper-node](https://github.com/bright-cn/amazon-scraper-node)。
