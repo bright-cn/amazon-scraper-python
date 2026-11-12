@@ -8,7 +8,7 @@
 
 使用 Python 以 JSON 格式获取 Amazon 产品、评论、卖家和搜索结果。无需登录，无需浏览器。基于 [Bright Data Amazon 爬虫工具 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github) 构建。
 
-使用 [Bright Data Python SDK](https://github.com/bright-cn/bright-data-sdk-python)。完整 API 文档：[Amazon 爬虫工具 API](https://docs.brightdata.com/products/scrapers/amazon/introduction)。
+使用 [Bright Data Python SDK](https://github.com/bright-cn/sdk-python)。完整 API 文档：[Amazon 爬虫工具 API](https://docs.brightdata.com/products/scrapers/amazon/introduction)。
 
 此外还提供：用于产品的一键式 CLI，以及完全不需要 Python 的 [Bright Data CLI](#amazon-mcp-服务器和-claude-code-技能)。
 
