@@ -1,12 +1,14 @@
-[![使用 Amazon 爬虫工具 API 抓取 Amazon 数据：产品、评论、卖家和搜索结果。通过 ASIN、关键词和 UPC 采集或发现数据。免费开始使用。](.github/banner.png)](https://www.bright.cn/products/web-scraper/amazon?utm_source=github)
+[![使用 Amazon 爬虫工具 API 抓取 Amazon 数据：商品、评论、卖家和搜索结果。按 ASIN、关键词和 UPC 采集或发现数据。免费开始。](https://raw.githubusercontent.com/bright-cn/amazon-scraper-python/main/.github/banner.png)](https://www.bright.cn/products/web-scraper/amazon?utm_source=github&utm_medium=referral&utm_content=amazon-scraper)
 
 # 适用于 Python 的 Amazon 爬虫工具
 
-[![实时检查](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml/badge.svg)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) [![最后验证时间](https://img.shields.io/badge/last%20verified-4%20Nov%202026-brightgreen)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) <!-- verified: rewritten by the daily run -->
+使用 Python 将 Amazon 商品、评论、卖家和搜索结果抓取为 JSON。无需 Product Advertising API 密钥、登录或浏览器。基于 [Bright Data Amazon 爬虫工具 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github&utm_medium=referral&utm_content=amazon-scraper) 构建。新账户每月可获得 5,000 个免费额度。
+
+[![实时检查](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml/badge.svg)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) [![最后验证时间](https://img.shields.io/badge/last%20verified-30%20Nov%202026-brightgreen)](https://github.com/bright-cn/amazon-scraper-python/actions/workflows/live.yml) <!-- verified: rewritten by the weekly run -->
 
 [快速入门](#如何使用-python-抓取-amazon-产品数据) · [无需 PA-API](#无需-product-advertising-api-即可抓取-amazon) · [CLI](#批量-amazon-爬虫-cli) · [端点](#抓取-amazon-产品评论卖家和搜索结果) · [数据](#amazon-产品数据字段json) · [错误](#amazon-爬虫错误) · [MCP 和 Claude Code](#amazon-mcp-服务器和-claude-code-技能) · [免费积分](#这个-amazon-爬虫工具免费吗) · [文档](https://docs.brightdata.com/products/scrapers/amazon/introduction) · [支持](#支持)
 
-使用 Python 以 JSON 格式获取 Amazon 产品、评论、卖家和搜索结果。无需登录，无需浏览器。基于 [Bright Data Amazon 爬虫工具 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github) 构建。
+使用 Python 将 Amazon 商品、评论、卖家和搜索结果获取为 JSON。无需登录或浏览器。基于 [Bright Data Amazon 爬虫工具 API](https://www.bright.cn/products/web-scraper/amazon?utm_source=github&utm_medium=referral&utm_content=amazon-scraper) 构建。
 
 使用 [Bright Data Python SDK](https://github.com/bright-cn/sdk-python)。完整 API 文档：[Amazon 爬虫工具 API](https://docs.brightdata.com/products/scrapers/amazon/introduction)。
 
@@ -200,9 +202,9 @@ API 在架构中使用 `pii: true` 将以下 3 个字段标记为个人数据：
 
 <!-- fields:start -->
 <details>
-<summary>全部 121 个字段，包含类型和说明</summary>
+<summary>全部 123 个字段，包含类型和说明</summary>
 
-每天通过原始元数据端点从数据集架构重新生成，因此不会过时。一条产品记录会包含适用于它的字段：示例文件包含这 121 个字段中的 97 个，此外还有架构中未列出的 `timestamp` 和 `input`。
+每周通过原始元数据端点，根据数据集架构重新生成，因此内容不会过时。每个商品会包含适用于它的字段：示例文件包含这 123 个字段中的 97 个，另有架构中未列出的 `timestamp` 和 `input`。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -327,6 +329,8 @@ API 在架构中使用 `pii: true` 将以下 3 个字段标记为个人数据：
 | `is_aplus_premium` | 布尔值 | 表示产品是否为 Premium A+ |
 | `buying_option_type` | 文本 | 购买选项类型 |
 | `amazon_checkout_promotion` | 对象 | 产品的结账促销 |
+| `selected_format` | 文本 | 所选格式 |
+| `reviews_breakdown` | 数组 | 评论明细 |
 
 </details>
 <!-- fields:end -->
@@ -357,7 +361,7 @@ API 在架构中使用 `pii: true` 将以下 3 个字段标记为个人数据：
   ...
 ```
 
-包含一个产品及其所有字段的完整文件位于 [examples/sample_output.json](examples/sample_output.json)。
+包含一个商品及其所有字段的完整文件位于 [examples/sample_output.json](https://github.com/bright-cn/amazon-scraper-python/blob/main/examples/sample_output.json)。
 
 </details>
 
@@ -407,12 +411,20 @@ npx -p @brightdata/cli bdata pipelines run gd_l7q7dkf244hwjntr0 collect_by_url "
 
 ## 支持
 
-此仓库中的错误：[提交 issue](https://github.com/bright-cn/amazon-scraper-python/issues)，[CONTRIBUTING.md](CONTRIBUTING.md) 说明了需要提供哪些内容。任何与 API、你的账户或积分有关的问题，请联系 [Bright Data 支持团队](https://brightdata.zendesk.com/hc/en-us/requests/new)。
+如果发现此代码库中的错误，请[提交问题](https://github.com/bright-cn/amazon-scraper-python/issues)；[CONTRIBUTING.md](https://github.com/bright-cn/amazon-scraper-python/blob/main/CONTRIBUTING.md) 说明了问题中应包含哪些信息。有关 API、你的账户或额度的任何问题，请联系 [Bright Data 支持团队](https://brightdata.zendesk.com/hc/en-us/requests/new)。
 
 ## 许可证
 
-[Apache 2.0](LICENSE)。
+[Apache 2.0](https://github.com/bright-cn/amazon-scraper-python/blob/main/LICENSE)。
 
 ## 适用于 Node.js 的 Amazon 爬虫工具
 
 同一个 Amazon 爬虫工具也提供 Node.js 版本：[bright-cn/amazon-scraper-node](https://github.com/bright-cn/amazon-scraper-node)。
+
+## Bright Data 的更多开源爬虫工具
+
+采用相同方式构建并提供实时验证示例的其他 Python 爬虫：
+
+- [适用于 Python 的 URL 转 Markdown（Fetch API）](https://github.com/bright-cn/fetch-api-scraper)
+- [适用于 Python 的 TikTok 抓取工具](https://github.com/bright-cn/tiktok-scraper)
+- [适用于 Python 的 ChatGPT 爬虫](https://github.com/bright-cn/chatgpt-scraper)
